@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Taj Dentals</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --sidebar-bg: #f9f9f8;
+    --border: #e5e5e5;
+    --text: #1a1a1a;
+    --muted: #999999;
+    --user-bubble: #f1e4f8;
+    --bot-bubble: #ebd2f8;
+    --accent: #85509E;
+    --accent-hover: #85509E;
+    --input-bg: #f8f8f9;
+    --hover: #efefed;
+    --sidebar-width: 260px;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, #85509E, #9061a6);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+
+  .logo-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .logo-sub  { font-size: 12px; color: var(--muted); }
+
+  .section-label {
+    font-size: 11px; font-weight: 600;
+    color: #aaa; text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 16px 16px 8px;
+  }
+
+  .qbtn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 9px 14px;
+    border: none; background: transparent;
+    border-radius: 8px; cursor: pointer;
+    text-align: left; font-size: 13px;
+    color: var(--text); font-family: inherit;
+    transition: background 0.15s;
+    margin: 1px 6px; width: calc(100% - 12px);
+  }
+  .qbtn:hover { background: var(--hover); }
+  .qbtn .icon { font-size: 15px; width: 22px; text-align: center; flex-shrink: 0; }
+  .qbtn .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 2;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 600; color: var(--text);
+  }
+
+  .lang-badge {
+    font-size: 12px; color: var(--muted);
+    background: #f5f5f3; border-radius: 20px;
+    padding: 4px 14px;
+  }
+
+  /* ── MESSAGES ── */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 0;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-thumb { background: #ddc1f5; border-radius: 4px; }
+
+  /* Welcome screen */
+  .welcome {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100%; text-align: center; padding: 40px;
+  }
+  /* .welcome-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, #85509E, #b970db);
+    border-radius: 18px; font-size: 32px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(217,119,6,0.2);
+  } */
+  .welcome h2 { font-size: 22px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+  .welcome p  { font-size: 14px; color: var(--muted); max-width: 320px; line-height: 1.7; }
+
+  /* Message rows */
+  .msg-row {
+    display: flex;
+    padding: 6px 24px;
+    gap: 12px;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .msg-row.user  { justify-content: flex-end; }
+  .msg-row.bot   { justify-content: flex-start; }
+
+  /* Avatars */
+  .avatar {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0; margin-top: 2px;
+  }
+  /* .avatar.bot-av { */
+    /* background: linear-gradient(135deg, #ffffff, #a263c0); */
+  /* } */
+  .avatar.user-av {
+    background: #e8e4de;
+    font-size: 14px; font-weight: 600; color: #555;
+  }
+
+  /* Bubbles */
+  .bubble {
+    max-width: 72%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 14px; line-height: 1.7;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .bubble.user {
+    background: var(--user-bubble);
+    color: var(--text);
+    border-radius: 18px 18px 4px 18px;
+  }
+  .bubble.bot {
+    background: var(--bot-bubble);
+    color: var(--text);
+    border-radius: 18px 18px 18px 4px;
+    border: 1px solid var(--border);
+  }
+
+  /* Typing indicator */
+  .typing { display: flex; align-items: center; gap: 5px; padding: 14px 16px; }
+  .typing span {
+    width: 7px; height: 7px; background: #ccc;
+    border-radius: 50%; display: inline-block;
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* ── INPUT AREA ── */
+  .input-area {
+    padding: 12px 24px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .input-box {
+    display: flex; align-items: flex-end; gap: 8px;
+    background: var(--input-bg);
+    border: 1.5px solid #ddc1f5;
+    border-radius: 16px;
+    padding: 10px 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(217,119,6,0.1);
+  }
+
+  #userInput {
+    flex: 1; border: none; background: transparent;
+    font-size: 14px; font-family: inherit;
+    color: var(--text); resize: none; outline: none;
+    max-height: 120px; min-height: 24px;
+    line-height: 1.5; padding: 2px 0;
+  }
+  #userInput::placeholder { color: #b0b0b0; }
+
+  .send-btn {
+    width: 38px; height: 38px; flex-shrink: 0;
+    background: var(--accent); color: white;
+    border: none; border-radius: 10px;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .send-btn:hover { background: var(--accent-hover); }
+  .send-btn:active { transform: scale(0.94); }
+  .send-btn:disabled { background: #e0e0e0; cursor: not-allowed; }
+
+  .clear-btn {
+    width: 38px; height: 38px; flex-shrink: 0;
+    background: transparent; color: #ddc1f5;
+    border: 1.5px solid #e0e0e0; border-radius: 10px;
+    font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .clear-btn:hover { background: #f5f5f5; color: #ddc1f5; border-color: #ddc1f5; }
+
+  .input-hint {
+    text-align: center; font-size: 11px;
+    color: #ddc1f5; margin-top: 8px;
+  }
+
+  /* ── VOICE ── */
+  .voice-section {
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .voice-toggle {
+    width: 100%; padding: 10px 16px;
+    background: var(--input-bg); border: none;
+    cursor: pointer; font-size: 13px; color: var(--muted);
+    font-family: inherit; text-align: left;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.15s;
+  }
+  .voice-toggle:hover { background: var(--hover); }
+  .voice-body { display: none; padding: 12px 16px; background: var(--bg); }
+  .voice-body.open { display: block; }
+  .voice-body input[type=file] {
+    width: 100%; padding: 8px;
+    border: 1.5px dashed #ddd; border-radius: 8px;
+    background: var(--input-bg); cursor: pointer;
+    font-size: 13px; color: var(--muted);
+  }
+  .transcribe-btn {
+    margin-top: 8px; padding: 8px 16px;
+    background: #f5f5f3; border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-family: inherit;
+    color: var(--text); transition: background 0.15s;
+  }
+  .transcribe-btn:hover { background: var(--hover); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .sidebar { display: none; }
+    .lang-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── SIDEBAR ──  -->
+  <aside class="sidebar">
+    <!-- <div class="logo">
+      <div class="logo-icon">🦷</div>
+      <div>
+        <div class="logo-name">Taj Dentals</div>
+        <div class="logo-sub">Dental Assistant</div>
+      </div>
+    </div> -->
+
+    <div class="section-label">Quick Questions</div>
+
+    <button class="qbtn" onclick="ask('What are your working hours?')">
+      <span class="icon">🕐</span><span class="label">Working hours?</span>
+    </button>
+    <button class="qbtn" onclick="ask('How do I book an appointment?')">
+      <span class="icon">📅</span><span class="label">Book appointment</span>
+    </button>
+    <button class="qbtn" onclick="ask('What are your fees?')">
+      <span class="icon">💰</span><span class="label">Fee structure</span>
+    </button>
+    <button class="qbtn" onclick="ask('Do you have emergency dental service?')">
+      <span class="icon">🚨</span><span class="label">Emergency service</span>
+    </button>
+    <button class="qbtn" onclick="ask('What dental services do you offer?')">
+      <span class="icon">🦷</span><span class="label">Available services</span>
+    </button>
+    <button class="qbtn" onclick="ask('Who are your doctors?')">
+      <span class="icon">👨‍⚕️</span><span class="label">Our doctors</span>
+    </button>
+    <button class="qbtn" onclick="ask('کیا آپ کے پاس ایمرجنسی سروس ہے؟')">
+      <span class="icon">🇵🇰</span><span class="label">اردو میں پوچھیں</span>
+    </button>
+    <button class="qbtn" onclick="ask('dant dard ho raha hai kya karun?')">
+      <span class="icon">💬</span><span class="label">Roman Urdu</span>
+    </button>
+    <button class="qbtn" onclick="ask('ما هي خدمات طب الأسنان المتاحة؟')">
+      <span class="icon">🌍</span><span class="label">Arabic question</span>
+    </button>
+
+    <div class="sidebar-footer">
+      
+      <div>📞 +92-320-5018079</div>
+      <div>📍 Rawalpindi Road, Dadyal, AJK</div>
+      <div>🕐  9AM–7PM</div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title">
+        <img src="/static/images/logo.png" alt="Taj Dentals" style="width: 50px; height: 50px; border-radius: 8px;">
+        <span>Taj Dentals</span>
+      </div>
+      <span class="lang-badge">🌐 English &nbsp;|&nbsp; اردو &nbsp;|&nbsp; Roman Urdu &nbsp;|&nbsp; العربية</span>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">
+            <img src="/static/images/logo.png" alt="Taj Dentals" style="width: 170px; height: 170px;">
+
+        </div>
+        <h2>How can I help you today?</h2>
+        <p>Ask me anything about our dental services, fees, doctors, or appointments — in any language.</p>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-box">
+        <textarea id="userInput" rows="1" placeholder="Ask in English, اردو, Roman Urdu, or العربية..."
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">↑</button>
+        <button class="clear-btn" onclick="clearChat()" title="Clear">✕</button>
+      </div>
+      <!-- <div class="input-hint">Powered by Groq · llama-3.3-70b · RAG · Bright Smile Dental Care</div> -->
+
+      <!-- Voice upload -->
+      <!-- <div class="voice-section"> -->
+        <!-- <button class="voice-toggle" onclick="toggleVoice()">
+          🎙️ Upload Voice Message
+          <span id="voiceArrow" style="margin-left:auto;">▸</span>
+        </button>
+        <div class="voice-body" id="voiceBody">
+          <p style="font-size:12px;color:#aaa;margin-bottom:8px;">Upload MP3 / WAV / M4A / OGG recorded on your phone.</p>
+          <input type="file" id="audioFile" accept="audio/*"/>
+          <button class="transcribe-btn" onclick="transcribeAudio()">🎙️ Transcribe & Send</button>
+        </div> -->
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let history = [];
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  function toggleVoice() {
+    const body = document.getElementById('voiceBody');
+    const arrow = document.getElementById('voiceArrow');
+    body.classList.toggle('open');
+    arrow.textContent = body.classList.contains('open') ? '▾' : '▸';
+  }
+
+  function hideWelcome() {
+    const w = document.getElementById('welcome');
+    if (w) w.remove();
+  }
+
+  function addMessage(role, text) {
+    hideWelcome();
+    const msgs = document.getElementById('messages');
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+
+    if (role === 'bot') {
+  row.innerHTML = `
+    <div class="avatar bot-av"><img src="/static/images/logo.png" style="width: 28px; height: 28px; border-radius: 6px;"></div>
+    <div class="bubble bot">${escapeHtml(text)}</div>`;
+    }else {
+      row.innerHTML = `
+        <div class="bubble user">${escapeHtml(text)}</div>
+        <div class="avatar user-av">You</div>`;
+    }
+    msgs.appendChild(row);
+    msgs.scrollTop = msgs.scrollHeight;
+    return row;
+  }
+
+  function addTyping() {
+    hideWelcome();
+    const msgs = document.getElementById('messages');
+    const row = document.createElement('div');
+    row.className = 'msg-row bot';
+    row.id = 'typing-indicator';
+    row.innerHTML = `
+      <div class="avatar bot-av">🦷</div>
+      <div class="bubble bot">
+        <div class="typing"><span></span><span></span><span></span></div>
+      </div>`;
+    msgs.appendChild(row);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typing-indicator');
+    if (t) t.remove();
+  }
+
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br>');
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('sendBtn').disabled = true;
+
+    addMessage('user', text);
+    addTyping();
+
+    try {
+      const res = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history })
+      });
+      const data = await res.json();
+      removeTyping();
+      addMessage('bot', data.reply);
+      history.push({ role: 'user', content: text });
+      history.push({ role: 'assistant', content: data.reply });
+    } catch (err) {
+      removeTyping();
+      addMessage('bot', 'Sorry, something went wrong. Please try again.');
+    }
+
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  }
+
+  function ask(question) {
+    const input = document.getElementById('userInput');
+    input.value = question;
+    autoResize(input);
+    sendMessage();
+  }
+
+  function clearChat() {
+    history = [];
+    const msgs = document.getElementById('messages');
+    msgs.innerHTML = `
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🦷</div>
+        <h2>How can I help you today?</h2>
+        <p>Ask me anything about our dental services, fees, doctors, or appointments — in any language.</p>
+      </div>`;
+  }
+
+  async function transcribeAudio() {
+    const fileInput = document.getElementById('audioFile');
+    if (!fileInput.files[0]) { alert('Please select an audio file first.'); return; }
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    try {
+      const res = await fetch('/transcribe', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.text) ask(data.text);
+    } catch (err) {
+      alert('Transcription failed. Please try again.');
+    }
+  }
+
+  // Focus input on load
+  document.getElementById('userInput').focus();
+</script>
+</body>
+</html>
